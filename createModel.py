@@ -49,10 +49,10 @@ print("XGBC")
 ratio = len(y_train[y_train==0]) / len(y_train[y_train==1])
 
 xgb_model = XGBClassifier(
-    n_estimators=500,
-    max_depth=10,
+    n_estimators=200,
+    max_depth=5,
     learning_rate=0.05,
-    scale_pos_weight=ratio,
+    # scale_pos_weight=ratio,
     random_state=42,
     n_jobs=-1,
     eval_metric='auc'
@@ -79,4 +79,5 @@ print(feature_importances.to_string(index=False))
 
 athlete_test = pd.DataFrame([[22, 83.0, 0.75, 2, 7.79, 0.05, 0.03, 275, 287.5, 1, 1, 0, 0, 1]], columns=X.columns)
 proba_success = rf_model.predict_proba(athlete_test)[:, 1][0]
-print(f"Probabilité de réussite de ce 3ème essai : {proba_success * 100:.1f}%") 
+print(proba_success)
+# print(f"Probabilité de réussite de ce 3ème essai : {proba_success * 100:.1f}%") 

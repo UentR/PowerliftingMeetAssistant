@@ -7,13 +7,6 @@ def size(obj):
 
 df = pd.read_csv("data/cleaned_data.csv")
 
-try:
-    df_user = pd.read_csv("data/data_user.csv")
-    
-    df = pd.concat([df, df_user], ignore_index=True)
-except FileNotFoundError:
-    print("No file 'data_user.csv' found. Proceeding with the main dataset only.")
-
 df['Date'] = pd.to_datetime(df['Date'])
 df.sort_values(by=['Name', 'Date'], inplace=True)
 
@@ -55,15 +48,35 @@ def process_lift(df_source, lift_name, one_hot_flags):
         np.nan
     )
     
+    df_lift['L2_BW_Ratio'] = df_lift['L2_abs'] / df_lift['BodyweightKg']
+    df_lift['Jump_Evolution'] = df_lift['RelativeJump2'] / (df_lift['RelativeJump1'] + 0.001)
+    df_lift['Opener_Fatigue_Proxy'] = df_lift['L1_success'] / (df_lift['RelativeJump1'] + 0.001)
+    df_lift['Reliability_Under_Pressure'] = df_lift['RatioGoodlift'] * df_lift['L2_success']
     df_lift['Intensity'] = df_lift['L3_abs'] / df_lift['BodyweightKg']
     
     df_lift['Squat'], df_lift['Bench'], df_lift['Deadlift'] = one_hot_flags
+    
+    if lift_name == "Squat":
+        df_lift['Prior_Subtotal_BW_Ratio'] = 0.0
+    elif lift_name == "Bench":
+        # Meilleur Squat validé (clip(lower=0) ignore les échecs)
+        squat_max = df_source[['Squat1Kg', 'Squat2Kg', 'Squat3Kg']].clip(lower=0).max(axis=1)
+        df_lift['Prior_Subtotal_BW_Ratio'] = squat_max / df_lift['BodyweightKg']
+    elif lift_name == "Deadlift":
+        # Meilleur Squat validé + Meilleur Bench validé
+        squat_max = df_source[['Squat1Kg', 'Squat2Kg', 'Squat3Kg']].clip(lower=0).max(axis=1)
+        bench_max = df_source[['Bench1Kg', 'Bench2Kg', 'Bench3Kg']].clip(lower=0).max(axis=1)
+        df_lift['Prior_Subtotal_BW_Ratio'] = (squat_max + bench_max) / df_lift['BodyweightKg']
+    
+    df_lift['Prior_Subtotal_BW_Ratio'] = df_lift['Prior_Subtotal_BW_Ratio'].fillna(0)
     
     final_cols = [
         "Name", "Age", "BodyweightKg",
         "RatioGoodlift", "NbGoodlift", "Intensity",
         "RelativeJump1", "RelativeJump2", "L1_abs", "L2_abs",
         "L1_success", "L2_success",
+        "L2_BW_Ratio", "Jump_Evolution", "Opener_Fatigue_Proxy", "Reliability_Under_Pressure",
+        "Prior_Subtotal_BW_Ratio",
         "Squat", "Bench", "Deadlift", "L3_success"
     ]
     
@@ -91,11 +104,6 @@ print(f"{size(df_Data_M)}MB, {df_Data_M.shape=}")
 print("Women")
 df_Data_F = build_dataset(df_F_source)
 print(f"{size(df_Data_F)}MB, {df_Data_F.shape=}")
-
-
-# target_athlete = "Quentin Riggi"
-# user_rows_M = df_Data_M[df_Data_M['Name'] == target_athlete]
-# df_Data_M = pd.concat([df_Data_M] + [user_rows_M] * 3, ignore_index=True)
 
 
 df_Data_M.to_csv("data/model_data_M.csv", index=False)

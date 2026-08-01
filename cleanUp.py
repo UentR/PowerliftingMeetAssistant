@@ -18,7 +18,7 @@ files = glob.glob('openipf*/openipf*.csv')
 df = pd.read_csv(files[0])
 print(f"{size(df)}GB, {df.shape=}")
 
-cleaned_df = df.loc[(df["Event"] == "SBD") & (df["Equipment"] == "Raw"), Columns]
+cleaned_df = df.loc[(df["Event"] == "SBD") & (df["Equipment"] == "Raw") & (df["Age"] <= 45), Columns]
 print(f"{size(cleaned_df)}GB, {cleaned_df.shape=}")
 
 print("Saving cleaned data to cleaned_data.csv")
