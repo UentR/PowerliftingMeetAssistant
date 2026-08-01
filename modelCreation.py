@@ -2,6 +2,12 @@ import pandas as pd
 import joblib
 from xgboost import XGBClassifier 
 
+contraintes = {
+    'Intensity': -1,       # Plus c'est lourd, moins on a de chances
+    'RelativeJump2': -1,   # Plus le saut est grand, moins on a de chances
+    'Jump_Evolution': -1   # Plus on est agressif par rapport au saut, moins on a de chances
+}
+
 for sex in ["M", "F"]:
     df = pd.read_csv("data/model_data_" + sex + ".csv")
 
@@ -19,7 +25,8 @@ for sex in ["M", "F"]:
             learning_rate=0.05,
             random_state=42,
             n_jobs=-1,
-            eval_metric='auc'
+            eval_metric='auc',
+            monotone_constraints=contraintes
         )
         
         xgb_model.fit(X, y)

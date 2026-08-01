@@ -13,6 +13,12 @@ lifts = ["Squat", "Bench", "Deadlift"]
 
 trained_models = {}
 
+contraintes = {
+    'Intensity': -1,       # Plus c'est lourd, moins on a de chances
+    'RelativeJump2': -1,   # Plus le saut est grand, moins on a de chances
+    'Jump_Evolution': -1   # Plus on est agressif par rapport au saut 1, moins on a de chances
+}
+
 for lift_name in lifts:
     # print(f"\n{'='*40}")
     # print(f"ENTRAÎNEMENT DU MODÈLE : {lift_name.upper()}")
@@ -35,7 +41,8 @@ for lift_name in lifts:
         # scale_pos_weight=ratio,
         random_state=42,
         n_jobs=-1,
-        eval_metric='auc'
+        eval_metric='auc',
+        monotone_constraints=contraintes
     )
     
     rf_model = RandomForestClassifier(n_estimators=200, max_depth=10, random_state=42, n_jobs=-1, class_weight='balanced')

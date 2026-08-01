@@ -32,7 +32,7 @@ def process_lift(df_source, lift_name, one_hot_flags):
     df_lift['RatioGoodlift'] = np.where(
         df_lift['Cum_Attempts'] > 0,
         df_lift['Cum_Successes'] / df_lift['Cum_Attempts'],
-        0.0 
+        np.nan
     )
     
     df_lift['NbGoodlift'] = df_lift['L1_success'] + df_lift['L2_success']
